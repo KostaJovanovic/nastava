@@ -165,6 +165,11 @@ def session():
         # proxy, for the board's host alone.
         if os.getenv("FORUM_PROXY"):
             s.proxies["https://nastava.mas.bg.ac.rs"] = os.environ["FORUM_PROXY"]
+        # Past CrowdSec's challenge (since 2026-11-26): the board's requests through your own browser's tab (browser.py).
+        if os.getenv("BOARD_BROWSER"):
+            import browser
+
+            s.mount("https://nastava.mas.bg.ac.rs", browser.Adapter())
         LOCAL.s = stop_on(instrument(s), (403, 429))
     return LOCAL.s
 
