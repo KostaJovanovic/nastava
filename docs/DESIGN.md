@@ -4,8 +4,8 @@ How the site looks and behaves, and the rules behind it. Read this before any UI
 should look like this one.
 
 Where it comes from: the comments and repeated patterns in `pages/static/style.css`, the comments in `site.js`,
-`head.js`, `pismo.js` and the templates, `verzije.md`, and the user's own feedback in past sessions (quoted where
-it was said in so many words). Nothing here is new: if a rule is here, the site already follows it.
+`head.js`, `pismo.js` and the templates, `verzije.md`, and the user's own feedback in past sessions: their
+messages, their answers to questions, and the session summaries (quoted where it was said in so many words). Nothing here is new: if a rule is here, the site already follows it.
 
 **The code is the source of truth.** `pages/static/style.css` has every value; its sections are marked
 `/* ---- Name ---- */`. `/stil/` (built from the files) shows the logo, every colour, the fonts and the icons. When
@@ -20,10 +20,13 @@ the site handles the nearest thing and do the same. Don't invent a new pattern.
 - **Dense, like the forum** ("Sve je gušće kao na forumu"). Small text, tight rows, cards close together. Wasted
   vertical space is a bug ("this feels wasteful… take up less vertical space, but keep the intuitiveness").
 - **Calm, not busy.** Few frames, few colours, no decoration. Pages that came out busy were calmed down ("upis
-  pages look really busy, could you help calm them?", "looks too busy").
+  pages look really busy, could you help calm them?", "looks too busy"). Calming the upis pages meant: fewer
+  boxes, less bold, dates merged into one timeline, no duplicate table. Several marks of the same kind become one
+  button that lists them ("remove the izvor marks, make just one button listing them").
 - **Everything in the house style.** Content from elsewhere (cent, department sites, the faculty's wiki, news,
   mails, Teams) is redrawn in the site's own components. It must never look like raw HTML ("predmeti pages still
-  look like raw html", "all pages are just rips from the website. make them beautiful like the rest"). The
+  look like raw html", "all pages are just rips from the website. make them beautiful like the rest"). Mails and
+  Teams posts become board posts, replies as replies ("shouldnt look like emails"). The
   exception: an archived page keeps the original's *layout* (memory: match the source layout), but still in the
   site's fonts, colours and controls.
 - **One site.** Anything new, or a sibling site, should feel like part of this one: same header, frame, cards,
@@ -107,6 +110,12 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   filled `--red`. A red *outline* means "selected" or "needs you": never on an ordinary button ("the button is
   red with a red outline, looks like its selected"). An action is a real button, not a small text link ("put
   'original' link button as a real button… instead of a little link").
+- **A way in, and a second one beside it**: the main way into a list (Arhiva on /nastavnici/) is filled in the
+  header's blue, with its count; a second way beside it (Katedre) is the same size, a plain white `.btn`.
+- **Pager** (`.lp`): low-key. Plain numbers, a tint on hover, the current page in the accent, bold, with a line
+  under it. No boxed buttons.
+- **Divider with text** (the archive's milestones): the text centred, a horizontal line on each side ("text should
+  be centered with two horizontal lines left and right"), the lines `--slate` so they show on a phone.
 - **Pills**: `.chip` (accent outline, filled on hover), `.order button[aria-pressed]` (filled accent when on),
   stat pills in `--icon-bg`.
 - **Tags and marks**: outlined, never filled red (filled red reads as a warning). `.src` per source in its own
@@ -118,11 +127,17 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   5 (or 10) and a toggle; the toggle is a checkbox, no script.
 - **Dialogs** (`.leave`): 14px radius, `--card`, backdrop `rgba(1,19,33,.5)`. They leave the way they came, faster;
   the backdrop fades with them.
-- **Fields**: `--field`, 1px `--slate` edge (an input's edge needs 3:1; `--line` is ~1.4:1), 8px radius, 16px text
-  on touch screens.
+- **Fields** (`.field`, every text box and select): 36px tall, `--field`, 1px `--slate` edge (an input's edge
+  needs 3:1; `--line` is ~1.4:1), 8px radius, the edge `--accent-t` on focus. Text 16px, `.875rem` from 900px,
+  but 16px again on any touch screen.
 - **Notes and warnings**: a tinted box (`.rs-note`: `--alt`, `--line` edge) or plain text in a heavier weight.
   Never a stripe ("i dont like these cards with vertical red lines on the left, make them follow website
   aesthetics"), never a decorative red line or drop shadow ("remove the red line and dropshadow").
+- **Text from elsewhere** (`.prose`, max 78ch): paragraphs with gaps, headings `800 1.0625rem` as the wiki
+  pages', tables with row lines only. Photos spaced from the text and rounded; a caption small under its photo;
+  galleries as a grid (2 a row on a phone); YouTube and Facebook videos as link cards.
+- **Photos of teachers**: 300px wide, JPEG quality 85, 4:2:2. They fade in once loaded, and a photo seen before
+  doesn't fade again. No photo: the silhouette icon, faint, not initials.
 - **Empty states**: an icon, the text and where to go instead. Not a grey one-liner. An empty subject gets a card
   as tall as four rows with a line from `QUIET`.
 - **Icons**: one sprite, `icons.svg`, inline in every page (`<svg class="i"><use href="#i-…">`). 24px grid, line
@@ -144,6 +159,10 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - No one-sided lines on boxes: no side stripes, no top or bottom rule used as decoration. A box has a full border
   or none. Full-width bars (header, footer, tab bar) are not boxes.
 - Tables: row lines only, no grid of boxes. Only the board's own count columns have a rule before them.
+- Shadows only on what floats above the page: the header's search and button cards (`0 1px 3px`), the search's
+  dropdown (`0 8px 24px`), the slim bars over the tab bar, an Izdvojeno card lifting on hover. Never on a card,
+  a notice or the tab bar ("remove dropshadow from behind bottom bar on mobile", "remove the red line and
+  dropshadow").
 - Inside a card the lines are `--line-2`; a card's edge is `--line`; with `prefers-contrast: more` the hairlines
   become `--slate`. A separator that already exists is copied for a new one ("separate the section with a
   horizontal line, like there is one under the notifications thing").
@@ -220,8 +239,10 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - Between pages: the old page stays until the new one can paint (`@view-transition`, `rel=expect` blocking
   render), so there is never a blank or half-built frame.
 - Photos fade in once loaded; one seen before doesn't fade again.
-- The footer credit waves letter by letter (3.2 s, as valjdakosta.com's header); the same wave on the failed-update
-  banner at half height.
+- The footer credit waves letter by letter (3.2 s, as valjdakosta.com's header), forever: it never winds down
+  (paused only while off the screen). The same wave on the failed-update banner at half height.
+- The Android app's overscroll stretches the content only; the header and the tab bar stay put. A fling into the
+  top or bottom gives a short stretch at its speed.
 - Everything off under `prefers-reduced-motion`.
 - Before calling any animation done, look at it: a slowed Playwright frame sheet (memory:
   check-animations-visually). The user reviews logo and animation changes before anything is rebuilt.
@@ -254,4 +275,11 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - Plan with the user first, one question at a time. Show Serbian UI text before committing it.
 - Check every change in both themes, on a phone width and a wide one, in the local preview (never build into
   `pages/.build`). Compare with a screenshot, not from memory.
+- "Looks bad" is about the look, not the form. Ask what looks bad and change only that. The calendar card was once
+  turned into a section on "looks bad", and the user wanted the card back ("i liked it being a card"): only its
+  dark colours were wrong.
+- A new colour or size comes from one already on the site ("much lighter grey please, like the columns of stats
+  card").
+- Numbers the user gives (timings, sizes, distances) are exact. Don't round them or reinterpret them.
+- Before replacing a logo, an icon or an animation, show it and let the user review it.
 - A rule the user gives that isn't here yet: add it here, in this file, with the user's words.
