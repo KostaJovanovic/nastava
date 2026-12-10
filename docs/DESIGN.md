@@ -238,7 +238,7 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   the scrollbar changes as the circle crosses it.
 - Between pages: the old page stays until the new one can paint (`@view-transition`, `rel=expect` blocking
   render), so there is never a blank or half-built frame.
-- Photos fade in once loaded; one seen before doesn't fade again.
+- Teachers' photos fade in once loaded; one seen before doesn't fade again.
 - The footer credit waves letter by letter (3.2 s, as valjdakosta.com's header), forever: it never winds down
   (paused only while off the screen). The same wave on the failed-update banner at half height.
 - The Android app's overscroll stretches the content only; the header and the tab bar stay put. A fling into the
