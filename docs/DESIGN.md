@@ -5,7 +5,13 @@ should look like this one.
 
 Where it comes from: the comments and repeated patterns in `pages/static/style.css`, the comments in `site.js`,
 `head.js`, `pismo.js` and the templates, `verzije.md`, and the user's own feedback in past sessions: their
-messages, their answers to questions, and the session summaries (quoted where it was said in so many words). Nothing here is new: if a rule is here, the site already follows it.
+messages, their answers to questions, and the session summaries (quoted where it was said in so many words).
+Nothing here is new: if a rule is here, the site already follows it.
+
+**Rules vs. decisions.** "House rules" are what the site does everywhere: patterns repeated across the code, or
+things the user asked for site-wide ("anywhere", "the rest of the website"). "Decisions for one place" at the
+end are requests about one page or one element. They show the user's taste, but they are not rules: before
+applying one somewhere else, ask.
 
 **The code is the source of truth.** `pages/static/style.css` has every value; its sections are marked
 `/* ---- Name ---- */`. `/stil/` (built from the files) shows the logo, every colour, the fonts and the icons. When
@@ -17,18 +23,15 @@ the site handles the nearest thing and do the same. Don't invent a new pattern.
 - **The board's layout in the Mašinci colours.** It started as the forum (nastava.mas.bg.ac.rs, phpBB
   prosilver): tables of forums, topics and posts, title bars, striped rows. Light theme: prosilver's blues with
   its red. Dark: ink blue with bordeaux.
-- **Dense, like the forum** ("Sve je gušće kao na forumu"). Small text, tight rows, cards close together. Wasted
-  vertical space is a bug ("this feels wasteful… take up less vertical space, but keep the intuitiveness").
-- **Calm, not busy.** Few frames, few colours, no decoration. Pages that came out busy were calmed down ("upis
-  pages look really busy, could you help calm them?", "looks too busy"). Calming the upis pages meant: fewer
-  boxes, less bold, dates merged into one timeline, no duplicate table. Several marks of the same kind become one
-  button that lists them ("remove the izvor marks, make just one button listing them").
+- **Dense, like the forum** ("Sve je gušće kao na forumu"): small text, tight rows, cards close together.
+- **Calm, not busy.** Few frames, few colours, no decoration. Busy pages were calmed down when the user saw them
+  (the upis pages, the vesti; see the decisions at the end).
 - **Everything in the house style.** Content from elsewhere (cent, department sites, the faculty's wiki, news,
-  mails, Teams) is redrawn in the site's own components. It must never look like raw HTML ("predmeti pages still
-  look like raw html", "all pages are just rips from the website. make them beautiful like the rest"). Mails and
-  Teams posts become board posts, replies as replies ("shouldnt look like emails"). The
-  exception: an archived page keeps the original's *layout* (memory: match the source layout), but still in the
-  site's fonts, colours and controls.
+  mails, Teams) is redrawn in the site's own components. It must never look like raw HTML. The user asked for
+  this for each source in turn ("predmeti pages still look like raw html", "all pages are just rips from the
+  website. make them beautiful like the rest", the mails "shouldnt look like emails"). The exception: an archived
+  page keeps the original's *layout* (memory: match the source layout), but in the site's fonts, colours and
+  controls.
 - **One site.** Anything new, or a sibling site, should feel like part of this one: same header, frame, cards,
   controls and footer.
 
@@ -60,19 +63,16 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   theme button. Keep that block in step with every colour change.
 - **Fonts**: IBM Plex Sans (self-hosted variable, 400–700) for text, numbers and dates; IBM Plex Mono (400, 700)
   only for usernames, keys, the theme/script buttons and title bars. Both have Serbian Latin and Cyrillic. Plex
-  Sans stops at 700: the `800` written in the CSS renders as 700, on purpose. No other fonts on the site ("include
-  only fonts that are on the page").
+  Sans stops at 700: the `800` written in the CSS renders as 700, on purpose. The site loads no other fonts.
 - **Sizes**: body `400 .875rem/1.45` (14px). Page title `.mh h1` `800 1.25rem` (1.375rem when `.main` ≥ 700px).
   Card and section titles `800 1.125rem`/`.9375rem`. Secondary `.8125rem`, small `.75rem`. Title bars mono
   `.65625rem` uppercase, letter-spacing .12em. Labels uppercase `.6875–.71875rem`, .06–.08em. Numbers
-  `tabular-nums`. Sizes match across places that sit side by side ("make the font the same size as forum
-  buttons").
+  `tabular-nums`.
 - **Spacing**: `--gap` 12px, 16px from 900px. `--r` 6px.
 - **Radii**: cards `var(--r)`. Buttons and fields 8px; buttons inside a header card 7px. Small cards (`.rs-card`)
   10px. Badges and tags 4px. Round pills (`.chip`, the order buttons, stat pills) 11–14px. Icon circles 50%.
-  Dialogs 14px. A new control takes the radius of the control it is most like. The user has rejected roundings
-  that didn't fit twice ("i dont like how rounded the filter and group buttons are… make them fit the website",
-  "make all the pills… have the rounding fit the website").
+  Dialogs 14px. The user sent back roundings that didn't match the rest twice (the filter and group buttons on
+  /nastavnici/, the katedra pills), so a new control takes the radius of the existing control it is most like.
 - **Breakpoints**: 420 (no Traži button), 760 (header: name and subtitle, labels on the buttons), 900 (side panel
   vs. tab bar; `--gap` 16). Content inside `.main` changes with `@container main`, not the viewport. Mobile
   first.
@@ -89,11 +89,11 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   sticky under the header) plus `.main`. Content is cards, `--gap` apart.
 - **Side panel**: page links (`.snav`: 40px rows, current page `--icon-bg` and bold), then the followed subjects
   and the teacher of the day, all fitting the screen. On a phone the panel is not one box: the links become a
-  fixed **bottom tab bar** (5 tabs, 22px icons, short labels, current tab in the accent) and the other parts
-  become blocks of the page, shown only where they help.
+  fixed **bottom tab bar** (5 tabs, 22px icons, short labels, current tab in the accent, no shadow) and the other
+  parts become blocks of the page, shown only where they help.
 - **Crumbs** (`.crumbs`) above the page title: Početna › … › the page (bold). Under them "Nazad: <page>" to the
-  page this one was opened from. Neither on a phone: the phone's Back and the tab bar do it ("remove the
-  breadcrumb back buttons on phones, looks goofy"). The home page has no title and no crumbs.
+  page this one was opened from. Neither on a phone: the phone's Back and the tab bar do it. The home page has no
+  title and no crumbs.
 - **Page heading** (`.mh`): title and a dim subline; or as a card with an icon tile, the name and counts as pills.
 - **Footer** (`.ft`): the header's blue with a 3px top line. Links left (Statistika, O sajtu, Šta je novo,
   Privatnost, Kontakt, Uklanjanje), the "Provereno…" note under them, the waving credit on the right. On a phone:
@@ -107,15 +107,10 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - **Row icon** (`.fr__i`): 32px circle, `--icon-bg`, `--slate` icon. As far from the row's left edge as from its
   top and bottom.
 - **Buttons**: `.btn` (38px, 8px radius, `--card`, `--line` edge; hover `--accent` edge and text). `.btn--pri`
-  filled `--red`. A red *outline* means "selected" or "needs you": never on an ordinary button ("the button is
-  red with a red outline, looks like its selected"). An action is a real button, not a small text link ("put
-  'original' link button as a real button… instead of a little link").
-- **A way in, and a second one beside it**: the main way into a list (Arhiva on /nastavnici/) is filled in the
-  header's blue, with its count; a second way beside it (Katedre) is the same size, a plain white `.btn`.
+  filled `--red`. A red *outline* means "on" or "picked" (a filter chip, a followed subject's star, "Izaberi
+  predmete" before anything is picked), so it is never on an ordinary button.
 - **Pager** (`.lp`): low-key. Plain numbers, a tint on hover, the current page in the accent, bold, with a line
-  under it. No boxed buttons.
-- **Divider with text** (the archive's milestones): the text centred, a horizontal line on each side ("text should
-  be centered with two horizontal lines left and right"), the lines `--slate` so they show on a phone.
+  under it.
 - **Pills**: `.chip` (accent outline, filled on hover), `.order button[aria-pressed]` (filled accent when on),
   stat pills in `--icon-bg`.
 - **Tags and marks**: outlined, never filled red (filled red reads as a warning). `.src` per source in its own
@@ -131,21 +126,16 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   needs 3:1; `--line` is ~1.4:1), 8px radius, the edge `--accent-t` on focus. Text 16px, `.875rem` from 900px,
   but 16px again on any touch screen.
 - **Notes and warnings**: a tinted box (`.rs-note`: `--alt`, `--line` edge) or plain text in a heavier weight.
-  Never a stripe ("i dont like these cards with vertical red lines on the left, make them follow website
-  aesthetics"), never a decorative red line or drop shadow ("remove the red line and dropshadow").
-- **Text from elsewhere** (`.prose`, max 78ch): paragraphs with gaps, headings `800 1.0625rem` as the wiki
-  pages', tables with row lines only. Photos spaced from the text and rounded; a caption small under its photo;
-  galleries as a grid (2 a row on a phone); YouTube and Facebook videos as link cards.
-- **Photos of teachers**: 300px wide, JPEG quality 85, 4:2:2. They fade in once loaded, and a photo seen before
-  doesn't fade again. No photo: the silhouette icon, faint, not initials.
-- **Empty states**: an icon, the text and where to go instead. Not a grey one-liner. An empty subject gets a card
-  as tall as four rows with a line from `QUIET`.
+  Never a side stripe: the user rejected it twice, in different places ("i dont like these cards with vertical
+  red lines on the left", "i hate the vertical line on the left thing from important notices").
+- **Text from elsewhere** (`.prose`, max 78ch): paragraphs with gaps, headings `800 1.0625rem`, tables with row
+  lines only.
+- **Empty states**: an icon, the text and where to go instead. Not a grey one-liner.
 - **Icons**: one sprite, `icons.svg`, inline in every page (`<svg class="i"><use href="#i-…">`). 24px grid, line
-  icons, `stroke-width 2`, round caps and joins, `currentColor`. Letters inside icons (MI, ITM) are drawn in the
-  same lines, not set in a font, and in proportion ("MI and ITM letters shouldnt be font, they should be drawn like
-  others"). Every katedra, smer and subject gets its own icon; none: the book. Sizes: 15px in buttons and crumbs,
-  16px in small controls, 19px in the side panel, 20px for a phone's control icons, 22px in the tab bar. Icons
-  are centred in their box (checked more than once).
+  icons, `stroke-width 2`, round caps and joins, `currentColor`. Letters inside icons (the smerovi's MI, ITM) are
+  drawn in the same lines, not set in a font. Every katedra and smer has its own icon. A subject shows its
+  katedra's; with none, the book. Sizes: 15px in buttons and crumbs, 16px in small controls, 19px in the side
+  panel, 20px for a phone's control icons, 22px in the tab bar. Icons sit centred in their box.
 - **Logo**: the faculty's mark redrawn in the icons' line (frame, diagonal, M, horizontal; masks leave gaps where
   lines cross). White on the light header, slate with a `--wave` M on the dark. Its draw animation: 1.65 s,
   reversed then forward on a tap.
@@ -159,57 +149,46 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - No one-sided lines on boxes: no side stripes, no top or bottom rule used as decoration. A box has a full border
   or none. Full-width bars (header, footer, tab bar) are not boxes.
 - Tables: row lines only, no grid of boxes. Only the board's own count columns have a rule before them.
-- Shadows only on what floats above the page: the header's search and button cards (`0 1px 3px`), the search's
-  dropdown (`0 8px 24px`), the slim bars over the tab bar, an Izdvojeno card lifting on hover. Never on a card,
-  a notice or the tab bar ("remove dropshadow from behind bottom bar on mobile", "remove the red line and
-  dropshadow").
+- Shadows, in the code, only on what floats above the page: the header's search and button cards (`0 1px 3px`),
+  the search's dropdown (`0 8px 24px`), the slim bars over the tab bar, an Izdvojeno card lifting on hover. Cards,
+  notices and the tab bar have none.
 - Inside a card the lines are `--line-2`; a card's edge is `--line`; with `prefers-contrast: more` the hairlines
-  become `--slate`. A separator that already exists is copied for a new one ("separate the section with a
-  horizontal line, like there is one under the notifications thing").
+  become `--slate`.
 
 **Corners and scrollbars**
 - Rounded corners stay rounded while something scrolls. The scrolling part sits inside a rounded box with
   `overflow: hidden`, so the box clips the scrollbar; a fixed top or bottom part stays outside the scroller, so
   the bar runs between them, clear of the corners (`.cmd__list` + `.cmd__scroll`, `.side` + `.filters`). A missed
   case was a bug report ("right side of search results card doesnt have rounded corners").
-- A rounded end is never cut off ("why the bottom cutoff to the rounded end?").
 - Scrollbars in the site's colours: thumb `--scroll`, inset 3px, 6px radius; transparent track in boxes; thin in
-  the side panel. The page's bar starts under the header and stops above the footer ("make the scroll bar not go
-  through the header and footer"), and changes colour with the theme circle.
-- The page never changes width when a scrollbar appears, anywhere ("make it so the website doesnt change width
-  when the scrollbar appears, anywhere"): Chromium always shows the bar; Firefox lays the page out at 100vw and
-  pads by the measured bar width (`--sbw`).
+  the side panel. The page's bar starts under the header and stops above the footer, and changes colour with the
+  theme circle.
+- The page never changes width when a scrollbar appears ("make it so the website doesnt change width when the
+  scrollbar appears, anywhere"): Chromium always shows the bar; Firefox lays the page out at 100vw and pads by the
+  measured bar width (`--sbw`).
 
 **Spacing and alignment**
 - One gap everywhere: between cards across and down, and from the header, the window's sides and the footer
   ("make the padding between the cards uniform on all axis, and make the padding from the sides of the window and
   the header equal too", "make the final gap between cards on main page the same as on the rest of the website").
-- Padding is even: a box's sides as its top and bottom unless there is a reason ("padding from the left and right
-  edge are bigger than top and bottom. make the padding uniform", "the same padding on the right as top and
-  bottom").
-- Things in a row are centred on each other vertically ("the button and text in that card arent aligned to middle
-  properly"). Controls that sit together share height, radius, colour and padding.
-- Cards in one grid are the same width; small cards as wide as big ones ("why are the small cards not the same
-  width as the big ones? come on man").
-- Matching columns line up from card to card down the page (Kontakt's e-mail and phone columns, the tables'
-  icons).
+- Controls that sit together share height, radius, colour and padding (the header's button card matches the
+  search bar).
+- Matching columns line up from card to card down the page (the tables' icons, Kontakt's e-mail and phone
+  columns).
 - Rows of a list are the same height; a short one is as tall as a two-line one, its content centred.
-- Text never runs into an icon or a badge, at any length ("fix this for good"): reserve the room.
-- A count goes inside its button, not as a bubble on the corner.
 
 **Overflow and text**
-- Wrap rather than scroll sideways ("a sideways scroll looked cut off"). A table wider than a phone scrolls inside
-  its card, never the page.
-- On a phone, shorten labels rather than wrap them: MI, ITM, Ind. 4.0, "Uklanjanje", "Osnovno" (the full text on
-  wide screens or when opened).
-- Long names end with an ellipsis and keep the full text in `title`; the page's own name gives way first. E-mails,
-  phone numbers and dates never wrap.
+- A table wider than a phone scrolls inside its card, never the page.
+- On a phone, labels are shortened rather than wrapped. The user asked for it four times: MI and ITM for the
+  smerovi, Ind. 4.0, "Osnovno" for the search filter, "Uklanjanje" in the footer. The full text shows on wide
+  screens or when opened.
+- Long names end with an ellipsis and keep the full text in `title`; the page's own name gives way first.
 - Dates as the board writes them: `08.11.2026.`; times in the reader's own zone.
 
 **Colour use**
 - The accent marks what is picked, current or new (the red dot). Hover turns text `--accent-t`.
-- No red on the light theme's blue (header, calendar banner): hovers there stay white or go to `--go`. Hover
-  colours are checked in both themes ("white text on dark blue background becomes dark red?").
+- No red on the light theme's blue (the header, the calendar banner): hovers there stay in the blues or white.
+  Hover colours are checked in both themes.
 - Dark theme: small text is never red; `--accent-t` is the text colour there.
 - Contrast: text ≥ 4.5:1, lines and marks ≥ 3:1 on `--card`, in both themes.
 
@@ -218,34 +197,22 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
   the hover colour on `:active` instead of the browser's grey flash (`-webkit-tap-highlight-color: transparent`;
   iOS needs a touchstart listener for `:active`).
 - Finger targets ≥ 44px. Fields 16px on touch screens, or iOS zooms in.
-- On a phone, show only what helps on that page: no teacher of the day under a post, no Moji predmeti card where
-  it pushes the page down. Check every change on a phone for crowding ("now audit it on mobile, feels very
-  crammed").
+- On a phone, a block shows only on pages where it helps. Check every change at a phone width for crowding.
 
 ## Motion
 
 - Everything pressable presses: `scale(.97)` over 100ms. Small cards lift 1px with an `--accent` edge on hover
   (hover devices only).
-- Fade, don't resize or slide: rows fade out and back in where they land, nothing slides past anything ("make the
-  icons fade too instead of resizing"). The card's height moves one way, with the fade.
-- The fade runs *with* the movement, not after it ("looks stupid, it fades out almost when the animation is already
-  done").
 - Smooth on a mid-range phone (the user's Nothing Phone): no stutter, no lag. Animations wait for frames, not
-  timers; heavy ones get their own layer; the footer wave pauses off screen ("on mobile, the going down animation
-  lags", "oas itm has a stutter").
-- The page never freezes for an animation ("make the day night theme not pause the whole page").
+  timers; heavy ones get their own layer; the footer wave pauses off screen. The user sent back stutter and lag
+  several times.
 - Theme switch: a screen-sized circle on a valley's path (view transition, 650 ms, `cubic-bezier(.65,0,.35,1)`);
   the scrollbar changes as the circle crosses it.
 - Between pages: the old page stays until the new one can paint (`@view-transition`, `rel=expect` blocking
   render), so there is never a blank or half-built frame.
-- Teachers' photos fade in once loaded; one seen before doesn't fade again.
-- The footer credit waves letter by letter (3.2 s, as valjdakosta.com's header), forever: it never winds down
-  (paused only while off the screen). The same wave on the failed-update banner at half height.
-- The Android app's overscroll stretches the content only; the header and the tab bar stay put. A fling into the
-  top or bottom gives a short stretch at its speed.
 - Everything off under `prefers-reduced-motion`.
 - Before calling any animation done, look at it: a slowed Playwright frame sheet (memory:
-  check-animations-visually). The user reviews logo and animation changes before anything is rebuilt.
+  check-animations-visually).
 
 ## The first frame
 
@@ -267,7 +234,6 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 
 - UI text: casual Serbian, Latin by default (Cyrillic through the Lat/Ćir button). English tech words as people
   say them: browser (never pregledač), fajl, link, update, scroll, thread, footer, side panel.
-- Short labels.
 - Patch notes (`verzije.md`): its own rules at the top of that file.
 
 ## Working on the design
@@ -275,11 +241,51 @@ All in `style.css` → "Colours" (`light-dark(light, dark)` pairs) and the first
 - Plan with the user first, one question at a time. Show Serbian UI text before committing it.
 - Check every change in both themes, on a phone width and a wide one, in the local preview (never build into
   `pages/.build`). Compare with a screenshot, not from memory.
-- "Looks bad" is about the look, not the form. Ask what looks bad and change only that. The calendar card was once
-  turned into a section on "looks bad", and the user wanted the card back ("i liked it being a card"): only its
-  dark colours were wrong.
-- A new colour or size comes from one already on the site ("much lighter grey please, like the columns of stats
-  card").
-- Numbers the user gives (timings, sizes, distances) are exact. Don't round them or reinterpret them.
 - Before replacing a logo, an icon or an animation, show it and let the user review it.
-- A rule the user gives that isn't here yet: add it here, in this file, with the user's words.
+- A rule the user gives that isn't here yet: add it here, in this file, with the user's words. Say whether it is
+  site-wide or for one place.
+
+## Decisions for one place
+
+Requests about one page or element, kept for their taste. Not rules: before using one elsewhere, ask.
+
+- **Upis pages**: calmed with fewer boxes, less bold, dates merged into one timeline, and no duplicate table.
+- **Teacher pages**: the "izvor" marks became one button listing the sources. A long name must never run into
+  the katedra icon ("fix this for good", Danka Stojiljković's page).
+- **Teachers' photos**: 300px wide, JPEG 85, 4:2:2, a short fade-in once loaded (not again once seen). No photo:
+  the silhouette icon, not initials.
+- **Archive milestones** (/nastavnici/arhiva/): text centred with a horizontal line each side ("text should be
+  centered with two horizontal lines left and right"), the lines `--slate`.
+- **/nastavnici/**: the way into the archive filled in the header's blue with its count; Katedre beside it the
+  same size, a plain white button.
+- **Posts from elsewhere**: "Original" is a real button under the post, not a small link. Mails and Teams posts
+  look like board posts, replies as replies.
+- **Vesti** (news posts): paragraph gaps, headings as the wiki pages', photos spaced and rounded, captions small
+  under the photo, galleries as a grid (2 a row on a phone), YouTube/Facebook as link cards.
+- **An empty subject**: a card as tall as four topic rows, one line from `QUIET` small in the middle.
+- **Moji predmeti picker**: the programs and years wrap rather than scroll sideways ("a sideways scroll looked cut
+  off"); a count sits inside its button, not on its corner.
+- **Obaveštenja in the side panel**: made smaller because it "feels wasteful… take up less vertical space, but
+  keep the intuitiveness"; on a phone one split control (switch with count, bell, pencil).
+- **Linkovi, Izdvojeno**: the small cards as wide as the big ones ("why are the small cards not the same width as
+  the big ones?").
+- **Home page**: Studije's rows fade out and back in where they land rather than resizing or sliding ("make the
+  icons fade too instead of resizing"); the fade runs with the movement, not after it. The lists below peek from
+  the screen's bottom and rise at the first scroll down.
+- **Search**: the search bar's text as big as the forum rows' date line; its filter dropdown with the same padding
+  on the right as on top and bottom.
+- **A card whose sides had more padding than its top and bottom**: made even ("make the padding uniform, equal to
+  top and bottom"). Also a card whose button and text weren't vertically centred.
+- **Theme switch**: the page must not freeze while it runs.
+- **Footer**: the credit waves forever, it never winds down.
+- **Android app**: overscroll stretches the content only; the header and the tab bar stay put.
+- **Blocked-forum notice**: no red line and no drop shadow; centred over the greyed home page.
+- **Tab bar**: its drop shadow was removed.
+- **Calendar banner**: the user wanted it kept as a card ("i liked it being a card"); only its dark colours were
+  wrong. A "looks bad" there meant the colours, not the form.
+- **Logo**: rounded ends must not be cut off ("why the bottom cutoff to the rounded end?"); arches with a small
+  round top.
+- **A section break in the side panel**: the same line as the one under the notifications.
+- **The grey of the faded home lists**: "much lighter grey please, like the columns of stats card".
+- **Home page reveal**: the user gave exact timings (740 and 750 ms) and expected them kept as given.
+- **/stil/**: only the fonts the site uses ("include only fonts that are on the page").
