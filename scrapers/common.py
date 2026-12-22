@@ -30,6 +30,10 @@ class Blocked(BaseException):
     Exception` (one bad topic or page must not stop a run) does not swallow it."""
 
 
+class Challenged(Blocked):
+    """The board answered with CrowdSec's challenge, and Firefox had no cookie that passes it (browser.py)."""
+
+
 def stop_on(s, codes):
     """s, raising Blocked on an answer in codes (after the run log has it)."""
     request = s.request
@@ -165,11 +169,10 @@ def session():
         # proxy, for the board's host alone.
         if os.getenv("FORUM_PROXY"):
             s.proxies["https://nastava.mas.bg.ac.rs"] = os.environ["FORUM_PROXY"]
-        # Past CrowdSec's challenge (since 2026-11-26): the board's requests through your own browser's tab (browser.py).
-        if os.getenv("BOARD_BROWSER"):
-            import browser
+        # Past CrowdSec's challenge (since 2026-11-26): with the open Firefox's cookie, or through a tab (browser.py).
+        import browser
 
-            s.mount("https://nastava.mas.bg.ac.rs", browser.Adapter())
+        s.mount("https://nastava.mas.bg.ac.rs", browser.Adapter() if os.getenv("BOARD_BROWSER") else browser.Firefox(max_retries=retry))
         LOCAL.s = stop_on(instrument(s), (403, 429))
     return LOCAL.s
 
@@ -200,7 +203,7 @@ def instrument(s):
         rec = dict(scraper=scraper, method=method, url=url, host=urlsplit(url).hostname)
         try:
             r = request(method, url, *a, **kw)
-        except requests.RequestException as e:
+        except (requests.RequestException, Challenged) as e:
             rec.update(status=type(e).__name__, s=round(time.monotonic() - t, 3))
             raise
         else:

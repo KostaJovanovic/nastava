@@ -1,21 +1,32 @@
-"""The board through your own browser, past CrowdSec's challenge (since 2026-11-26), as igmusic's console script does.
+"""The board through your own browser, past CrowdSec's challenge (since 2026-11-26).
 
-With BOARD_BROWSER=1, common.session() sends the board's requests here: a server on localhost:PORT hands each URL to
+By itself (Firefox): when the board answers with the challenge and Firefox is open on this PC, its challenge cookie is
+sent, with its User-Agent (the cookie passes only with it). No cookie, or an old one: open the board in Firefox once.
+
+Another browser, by hand, as igmusic's console script does: with BOARD_BROWSER=1, common.session() sends the board's
+requests to Adapter: a server on localhost:PORT hands each URL to
 scrapers/browser.js, pasted in the console of a nastava.mas.bg.ac.rs tab that passed the challenge. The tab fetches it
 with its cookie and posts the answer back, so nastava.py and documents.py run unchanged:
   BOARD_BROWSER=1 uv run scrapers/nastava.py feed
 """
 
 import json
+import os
 import queue
+import re
+import sqlite3
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import requests
-from requests.adapters import BaseAdapter
+from requests.adapters import BaseAdapter, HTTPAdapter
 from requests.structures import CaseInsensitiveDict
+
+from common import Challenged
 
 PORT = 8765
 ORIGIN = "https://nastava.mas.bg.ac.rs"
@@ -25,6 +36,53 @@ _seen = [0.0]  # when the tab last asked for work
 _ids = iter(range(1, 1 << 62))
 _start = threading.Lock()
 _server = None
+
+
+def firefox():
+    """(User-Agent, challenge cookie) of the Firefox open on this PC, or None. Reads only the board's one cookie."""
+    for lock in Path(os.getenv("APPDATA", "")).glob("Mozilla/Firefox/Profiles/*/parent.lock"):
+        try:
+            lock.open("rb").close()
+            continue  # an open Firefox holds its profile's lock: this one is closed
+        except PermissionError:
+            pass
+        db = sqlite3.connect(f"{lock.with_name('cookies.sqlite').as_uri()}?mode=ro", uri=True, timeout=5)
+        row = db.execute(
+            "select value from moz_cookies where host = ? and name = '__crowdsec_challenge' order by lastAccessed desc", (urlsplit(ORIGIN).hostname,)
+        ).fetchone()
+        db.close()
+        if row:
+            v = re.search(r"LastVersion=(\d+)", lock.with_name("compatibility.ini").read_text())[1]
+            return f"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{v}.0) Gecko/20100101 Firefox/{v}.0", row[0]
+    return None
+
+
+class Firefox(HTTPAdapter):
+    """requests' transport for the board's host: direct, and once the challenge answers, with Firefox's cookie. Never
+    returns the challenge's page (a 200: read as a topic, it would mark the topic gone) but raises Challenged."""
+
+    token = None  # the class's: each thread has its own session, and the challenge's page is 330 KB
+
+    def send(self, request, **kw):
+        cookies = request.headers.get("Cookie")
+
+        def ask():
+            if self.token:
+                request.headers["User-Agent"], value = self.token
+                request.headers["Cookie"] = "; ".join(filter(None, (cookies, f"__crowdsec_challenge={value}")))
+            r = super(Firefox, self).send(request, **kw)
+            html = "text/html" in r.headers.get("Content-Type", "")
+            return r, html and b"<title>CrowdSec Challenge" in r.content
+
+        r, challenge = ask()
+        # Also when a cookie that worked got old: Firefox may have a newer one.
+        if challenge and (token := firefox()) and token != self.token:
+            Firefox.token = token
+            print("board: the challenge answers, trying with Firefox's cookie", file=sys.stderr, flush=True)
+            r, challenge = ask()
+        if challenge:
+            raise Challenged(f"the board answers with CrowdSec's challenge: open {ORIGIN}/nastava/ in Firefox, leave it open, run this again")
+        return r
 
 
 class Handler(BaseHTTPRequestHandler):

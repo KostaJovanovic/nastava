@@ -2,8 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["requests"]
 # ///
-"""The asserts of scrapers/browser.py (the board through your browser's tab), with this script as the tab, no browser
-or network: uv run test/board_browser_test.py"""
+"""The asserts of scrapers/browser.py (the board with Firefox's cookie, or through your browser's tab), with this script
+as the board and the tab, no browser or network: uv run test/board_browser_test.py"""
 
 import json
 import os
@@ -13,6 +13,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from urllib.parse import quote
+
+import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 os.environ["BOARD_BROWSER"] = "1"
@@ -76,5 +78,44 @@ def _blocked(url):
     return False
 
 
+def check_firefox():
+    asked, passes = [], ["new"]
+
+    def board(self, request, **kw):
+        cookie = request.headers.get("Cookie") or ""
+        asked.append((request.headers["User-Agent"], cookie))
+        r = requests.Response()
+        r.status_code, r.url, r.request, r.headers["Content-Type"] = 200, request.url, request, "text/html"
+        r._content = b"board" if f"__crowdsec_challenge={passes[0]}" in cookie else b"<html><title>CrowdSec Challenge</title>"
+        return r
+
+    requests.adapters.HTTPAdapter.send = board
+    has = [None]
+    browser.firefox = lambda: has[0]
+    s = requests.Session()
+    s.headers["User-Agent"] = "own"
+    s.cookies["sid"] = "1"
+    s.mount(browser.ORIGIN, browser.Firefox())
+
+    def challenged():
+        try:
+            s.get(browser.ORIGIN)
+        except common.Challenged:
+            return True
+
+    # No Firefox open: the challenge's page is never given to a scraper.
+    assert challenged() and asked == [("own", "sid=1")], asked
+    # Its cookie after the challenge, beside the session's own; from then on at once.
+    has[0] = ("ff", "new")
+    assert s.get(browser.ORIGIN).text == s.get(browser.ORIGIN).text == "board"
+    assert asked[1:] == [("own", "sid=1")] + [("ff", "sid=1; __crowdsec_challenge=new")] * 2, asked
+    # It got old: raised, not asked twice with the same one; a newer one from Firefox goes on.
+    passes[0], n = "newer", len(asked)
+    assert challenged() and len(asked) == n + 1
+    has[0] = ("ff", "newer")
+    assert s.get(browser.ORIGIN).text == "board"
+
+
 check()
+check_firefox()
 print("board_browser_test: ok")

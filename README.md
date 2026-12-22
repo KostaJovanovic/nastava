@@ -60,9 +60,10 @@ pipeline and site, with new scrapers for phpBB.
 - `scrapers/nastava.py`: scrape the posts into `nastava.db`: `feed` (every run: the feed, then one page per new post's
   topic; the walk when the feed may have missed some), `sync` (the forum tree walk: the first run, and weekly).
   `stats` compares the board's counts with the stored rows and exits 1 when posts are missing.
-- `scrapers/browser.py` + `browser.js`: the board past CrowdSec's challenge, through your own browser. Paste
-  `browser.js` into the console (F12) of a nastava.mas.bg.ac.rs tab that passed the challenge, then run the scraper
-  with `BOARD_BROWSER=1` (`nastava.py`, `documents.py`): the tab fetches each of the board's URLs for it.
+- `scrapers/browser.py`: the board past CrowdSec's challenge, on this PC (`nastava.py`, `documents.py`). When the
+  challenge answers and Firefox is open, its challenge cookie is used, by itself; open the board in Firefox once when
+  the cookie is old (~12 hours). For another browser, `browser.js`: paste it into the console (F12) of a
+  nastava.mas.bg.ac.rs tab that passed the challenge, then run the scraper with `BOARD_BROWSER=1`.
 - `scrapers/documents.py`: download the attachments into `files/` and extract their text. Each distinct file is kept
   once, named by its SHA-256 (`files/blobs/`); `files/index.sqlite` maps an attachment (`<id>/<name>`, as
   `documents.path`) to its copy, so a file posted again takes no room. `stats` also reports a copy whose bytes no
