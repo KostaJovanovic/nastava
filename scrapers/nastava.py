@@ -94,7 +94,8 @@ def challenged(path):
     """True when the board answers path with CrowdSec's challenge, Firefox's cookie tried too (browser.py)."""
     try:
         session().get(BASE + path, timeout=60).raise_for_status()
-    except common.Challenged:
+    except common.Challenged as e:
+        print(f"{path}: {e}", file=sys.stderr, flush=True)  # stdout is the answer ci/deploy.sh reads
         return True
     finally:
         time.sleep(DELAY)
